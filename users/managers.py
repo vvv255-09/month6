@@ -33,7 +33,7 @@ class CustomUserManager(BaseUserManager):
 
         phone_number = extra_fields.get("phone_number")
         if phone_number:
-            validate_phone_number(phone_number)   # <-- проверяем формат, если телефон вообще передан
+            validate_phone_number(phone_number)   
 
         user = self.model(email=email, **extra_fields)
         user.set_password(password)
@@ -52,6 +52,6 @@ class CustomUserManager(BaseUserManager):
         if extra_fields.get("is_superuser") is not True:
             raise ValueError("Superuser must have is_superuser=True!")
         if not extra_fields.get("phone_number"):
-            raise ValueError("Суперпользователь обязан указать phone_number!")   # <-- новая проверка
+            raise ValueError("Суперпользователь обязан указать phone_number!")   
 
         return self.create_user(email, password, **extra_fields)

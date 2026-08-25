@@ -22,11 +22,7 @@ class CanEditWithIn15Minutes(BasePermission):
         return timezone.now() - obj.created_at <= timedelta(minutes=15)
 
 class IsModerator(BasePermission):
-    """
-    Модератор — это is_staff=True.
-    Может смотреть/редактировать/удалять ЧУЖИЕ продукты (в обход CanEditWithIn15Minutes),
-    но не может создавать новые продукты (POST).
-    """
+   
     def has_permission(self, request, view):
         is_moderator = bool(
             request.user and request.user.is_authenticated and request.user.is_staff
