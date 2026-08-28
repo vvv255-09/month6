@@ -6,7 +6,7 @@ from rest_framework.generics import ListCreateAPIView, RetrieveUpdateDestroyAPIV
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.viewsets import ModelViewSet
 from rest_framework.views import APIView
-
+from common.validators import validate_age_from_token
 from .models import Category, Product, Review
 from .serializers import (
     CategorySerializer,
@@ -75,8 +75,14 @@ class ProductListCreateAPIView(ListCreateAPIView):
     permission_classes = [(IsAuth | IsAnon) & IsModerator]
 
     def post(self, request, *args, **kwargs):
+        birthdate_str = request.auth.get("birthdate")
+        validate_age_from_token(birthdate_str)
+
+        user_id = request.auth.get("user_id")
+
         serializer = ProductValidateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
+        
 
         # Get validated data
         title = serializer.validated_data.get('title')
@@ -89,7 +95,8 @@ class ProductListCreateAPIView(ListCreateAPIView):
             title=title,
             description=description,
             price=price,
-            category=category
+            category=category,
+            owner_id=user_id
         )
 
         return Response(data=ProductSerializer(product).data,

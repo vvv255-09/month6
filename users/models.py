@@ -1,7 +1,6 @@
 from django.db import models
 from django.contrib.auth.models import AbstractBaseUser, PermissionsMixin
 from users.managers import CustomUserManager
-from common.validators import validate_phone_number
 
 
 class CustomUser(AbstractBaseUser, PermissionsMixin):
@@ -9,13 +8,11 @@ class CustomUser(AbstractBaseUser, PermissionsMixin):
     is_active = models.BooleanField(default=False)
     is_staff = models.BooleanField(default=False)
     avatar = models.URLField()
-    phone_number = models.CharField(
-        max_length=13, blank=True, null=True, validators=[validate_phone_number]
-    )
+    birthdate = models.DateField(blank=True, null=True)
 
     objects = CustomUserManager()
 
-    REQUIRED_FIELDS = ["avatar", "phone_number"]
+    REQUIRED_FIELDS = ["avatar"]
     USERNAME_FIELD = 'email'
 
     def __str__(self):
