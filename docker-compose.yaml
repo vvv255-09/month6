@@ -18,3 +18,4 @@ services:
       - 'shop_api-data:/var/lib/postgresql/data'
 volumes:
   shop_api-data:
+  

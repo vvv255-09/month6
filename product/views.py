@@ -75,6 +75,13 @@ class ProductListCreateAPIView(ListCreateAPIView):
     permission_classes = [(IsAuth | IsAnon) & IsModerator]
 
     def post(self, request, *args, **kwargs):
+        
+        if request.auth is None:
+            return Response(
+                {"detail": "Authentication required to create a product."},
+                status=status.HTTP_401_UNAUTHORIZED,
+            )
+
         birthdate_str = request.auth.get("birthdate")
         validate_age_from_token(birthdate_str)
 

@@ -8,6 +8,14 @@ class CustomUserAdmin(UserAdmin):
     ordering = ["email"]
     fieldsets = (
         (None, {"fields": ("email", "password")}),
-        ("Personal info", {"fields": ("last_login", "avatar", "is_staff")}),
+        ("Personal info", {"fields": ("first_name", "last_name", "avatar", "birthdate", "last_login")}),
+        ("Permissions", {"fields": ("is_active", "is_staff", "is_superuser", "groups", "user_permissions")}),
+        ("Source", {"fields": ("registration_source",)}),
+    )
+    add_fieldsets = (
+        (None, {
+            "classes": ("wide",),
+            "fields": ("email", "password1", "password2", "avatar"),
+        }),
     )
     list_editable = ["is_active"]

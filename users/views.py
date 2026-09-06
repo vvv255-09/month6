@@ -13,6 +13,8 @@ from users.serializers import (
 from rest_framework_simplejwt.views import TokenObtainPairView
 from users.serializers import CustomTokenObtainPairSerializer
 
+from django.core.cache import cache
+
 class CustomTokenObtainPairView(TokenObtainPairView):
     serializer_class = CustomTokenObtainPairSerializer
 
@@ -27,7 +29,7 @@ class RegistrationAPIView(APIView):
         )
 
         code = ''.join(random.choices('0123456789', k=6))
-        ConfirmationCode.objects.create(user=user, code=code)
+        cache.set(f'confirmation_code:{user.id}', code, timeout=300)
 
         return Response(
             {'user_id': user.id, 'code': code},
@@ -44,7 +46,7 @@ class ConfirmUserAPIView(APIView):
         user.is_active = True
         user.save()
 
-        ConfirmationCode.objects.filter(user=user).delete()
+        cache.delete(f'confirmation_code:{user.id}')
 
         return Response({'detail': 'Аккаунт подтверждён'})
 
