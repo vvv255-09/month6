@@ -15,6 +15,8 @@ from users.serializers import CustomTokenObtainPairSerializer
 
 from django.core.cache import cache
 
+from users.tasks import send_confirmation_email
+
 class CustomTokenObtainPairView(TokenObtainPairView):
     serializer_class = CustomTokenObtainPairSerializer
 
@@ -31,8 +33,10 @@ class RegistrationAPIView(APIView):
         code = ''.join(random.choices('0123456789', k=6))
         cache.set(f'confirmation_code:{user.id}', code, timeout=300)
 
+        send_confirmation_email.delay(user.email, code)
+
         return Response(
-            {'user_id': user.id, 'code': code},
+            {'user_id': user.id},
             status=status.HTTP_201_CREATED,
         )
 

@@ -17,6 +17,7 @@ from .serializers import (
     ProductValidateSerializer,
     ReviewValidateSerializer
 )
+from .tasks import notify_new_product, recalculate_average_rating
 
 from common.permissions import IsAuth, IsAnon, CanEditWithIn15Minutes, IsModerator
 PAGE_SIZE = 5
@@ -106,8 +107,11 @@ class ProductListCreateAPIView(ListCreateAPIView):
             owner_id=user_id
         )
 
+        notify_new_product.delay(product.title, request.user.email)
+        
         return Response(data=ProductSerializer(product).data,
                         status=status.HTTP_201_CREATED)
+
 
 
 class ProductDetailAPIView(RetrieveUpdateDestroyAPIView):
@@ -151,7 +155,7 @@ class ReviewViewSet(ModelViewSet):
             stars=stars,
             product=product
         )
-
+        recalculate_average_rating.delay(review.product_id)
         return Response(data=ReviewSerializer(review).data,
                         status=status.HTTP_201_CREATED)
 
